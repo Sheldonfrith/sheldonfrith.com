@@ -1,1 +1,11 @@
-{"version":3,"routes":{},"dynamicRoutes":{},"preview":{"previewModeId":"53bfe3fa923d04e98d50b579ab221493","previewModeSigningKey":"c1a9fcc1825a669cb29ce2c2c6b8b73c3560588661c58191ea276a64d8f882b9","previewModeEncryptionKey":"d91967c124c16f36f90c6946bf7d8d18b5bf0cb88d08fedcebe2d113449c78af"},"notFoundRoutes":[]}
+{
+  "version": 4,
+  "routes": {},
+  "dynamicRoutes": {},
+  "preview": {
+    "previewModeId": "8531b85818b7f412f9dd8ff0247a2d80",
+    "previewModeSigningKey": "916fd04b608effa41f50bd2552b1ac0fcf8962f87a41db8363d95edcbb202cd5",
+    "previewModeEncryptionKey": "ba71404d87da04c57c33a329151dd4bc5314f2f80f00d9a4bde791189b7ac946"
+  },
+  "notFoundRoutes": []
+}

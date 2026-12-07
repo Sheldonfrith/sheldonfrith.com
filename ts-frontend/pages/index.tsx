@@ -7,7 +7,6 @@ import SortingDemonstrator from "../components/SortingDemonstration/SortingDemon
 import PromotionalTopBar from "../components/PromotionalTobBar";
 import ContactFooter from "../components/ContactFooter";
 import ShowcaseCard from "../components/IndexPage/ShowcaseCard";
-import Link from "next/link";
 import FancyAnimation from "../components/Misc/FancyAnimation";
 
 const Home: NextPage = () => {
