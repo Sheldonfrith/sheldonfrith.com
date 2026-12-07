@@ -46,6 +46,19 @@ const SortingDemonstrator: React.FunctionComponent<
     useState<Record<SortingAlgorithmName, SortingAlgorithm>>();
   const [lastArrayGenerator, setLastArrayGenerator] =
     useState<ArrayGenerator>();
+  const [errorPopupMessage, setErrorPopupMessage] = useState<string>();
+
+  function showErrorPopup(error: unknown) {
+    const message =
+      error instanceof Error ? error.message : String(error);
+    if (/out of memory|memory grow|abort\(oom|abort.*memory|allocat/i.test(message)) {
+      setErrorPopupMessage(
+        `${message}\n\nThe browser ran out of memory while sorting this list. Try a shorter list.`
+      );
+    } else {
+      setErrorPopupMessage(message);
+    }
+  }
 
   const verifyAllSortsAreIdentical = useCallback(
     (resultsAndRuntimes: SortResults, unsortedListUsed: JsAndCArray) => {
@@ -143,22 +156,28 @@ const SortingDemonstrator: React.FunctionComponent<
 
   async function onSortClick() {
     setWaitingForSort(true);
-    assertDefined(generatedList);
-    // if (JSON.stringify(listUsedInLastSort) === JSON.stringify(generatedList)) {
-    //   //nothing has changed, sorting is a waste
-    //   return;
-    // }
-    const resultsAndTimings = await runAllSortsWithNewArray();
-    setSortedListSample(resultsAndTimings.prototypeJS.result.slice(0, 30));
-    setSortResults((prev) => {
-      if (!prev) return [resultsAndTimings];
-      const clone = [...prev];
-      clone.push(resultsAndTimings);
-      //console.log(clone);
-      return clone;
-    });
-
-    setWaitingForSort(false);
+    // let the browser paint the "sorting" indicator before we block the main thread
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    try {
+      assertDefined(generatedList);
+      // if (JSON.stringify(listUsedInLastSort) === JSON.stringify(generatedList)) {
+      //   //nothing has changed, sorting is a waste
+      //   return;
+      // }
+      const resultsAndTimings = await runAllSortsWithNewArray();
+      setSortedListSample(resultsAndTimings.prototypeJS.result.slice(0, 30));
+      setSortResults((prev) => {
+        if (!prev) return [resultsAndTimings];
+        const clone = [...prev];
+        clone.push(resultsAndTimings);
+        //console.log(clone);
+        return clone;
+      });
+    } catch (error) {
+      showErrorPopup(error);
+    } finally {
+      setWaitingForSort(false);
+    }
   }
 
   return (
@@ -180,6 +199,7 @@ const SortingDemonstrator: React.FunctionComponent<
         waitingForSort={waitingForSort}
         setSorters={setSorters}
         setLastArrayGenerator={setLastArrayGenerator}
+        onError={setErrorPopupMessage}
         />
         </div>
       <div className={styles.borderedSection}>
@@ -188,6 +208,7 @@ const SortingDemonstrator: React.FunctionComponent<
         generatedList={generatedList}
         onSortClick={onSortClick}
         sortedListSample={sortedListSample}
+        waitingForSort={waitingForSort}
       />
       </div>
       <div className={styles.borderedSection}>
@@ -198,6 +219,35 @@ const SortingDemonstrator: React.FunctionComponent<
 
       <CodeView />
       </div>
+      {errorPopupMessage !== undefined && (
+        <div
+          className={styles.errorOverlay}
+          onClick={() => setErrorPopupMessage(undefined)}
+        >
+          <div
+            className={styles.errorPopup}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className={styles.errorTitle}>Something went wrong</h3>
+            <p className={styles.errorMessage}>
+              {errorPopupMessage
+                .split("\n")
+                .map((line, index) => (
+                  <React.Fragment key={index}>
+                    {line}
+                    <br />
+                  </React.Fragment>
+                ))}
+            </p>
+            <button
+              className={styles.errorCloseButton}
+              onClick={() => setErrorPopupMessage(undefined)}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

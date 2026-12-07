@@ -130,3 +130,77 @@
 .largeSelect {
     font-size: larger;
 }
+
+.runningIndicator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text2);
+    font-family: var(--fontSubtitle);
+}
+
+.spinner {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    border: 3px solid var(--accent0);
+    border-top-color: var(--accent2);
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.buttonAndIndicator {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+}
+
+.errorOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.errorPopup {
+    background: var(--bg);
+    border: 1px solid #a33;
+    border-radius: 4px;
+    padding: 1.5rem;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.errorTitle {
+    margin: 0;
+    color: #c33;
+    font-family: var(--fontSubtitle);
+}
+
+.errorMessage {
+    margin: 0;
+    color: var(--text1);
+    font-family: var(--fontBody);
+    word-break: break-word;
+}
+
+.errorCloseButton {
+    align-self: flex-end;
+    font-size: larger;
+}

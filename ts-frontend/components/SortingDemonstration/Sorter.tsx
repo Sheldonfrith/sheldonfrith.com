@@ -12,27 +12,33 @@ interface SorterProps {
   generatedList: JsAndCArray | undefined;
   onSortClick: () => void;
   sortedListSample: number[] | undefined;
+  waitingForSort: boolean;
 }
 const Sorter: React.FunctionComponent<SorterProps> = ({
   generatedList,
   onSortClick,
   sortedListSample,
+  waitingForSort,
 }) => {
   return (
     <>
       <h2 className={style.subtitle}>2. Sort the List:</h2>
       <div className={style.buttonSamplePair}>
-        <button
-          disabled={generatedList === undefined}
-          onClick={generatedList === undefined ? () => {} : onSortClick}
-          // style={{width:'100%'}}
-        >
-          {generatedList === undefined
-            ? sortedListSample === undefined
-              ? "Sort"
-              : "Sort"
-            : "Sort"}
-        </button>
+        <div className={style.buttonAndIndicator}>
+          <button
+            disabled={generatedList === undefined || waitingForSort}
+            onClick={generatedList === undefined ? () => {} : onSortClick}
+            // style={{width:'100%'}}
+          >
+            {waitingForSort ? "Sorting..." : "Sort"}
+          </button>
+          {waitingForSort && (
+            <div className={style.runningIndicator}>
+              <div className={style.spinner} />
+              Sorting list...
+            </div>
+          )}
+        </div>
         <div className={style.listSample}>
           {sortedListSample ? (
             sortedListSample.map((val: number, index: number) => {

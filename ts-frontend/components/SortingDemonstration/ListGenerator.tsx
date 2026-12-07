@@ -34,6 +34,7 @@ interface ListGeneratorProps {
   waitingForSort: boolean;
   setSorters: (sorters: Record<SortingAlgorithmName, SortingAlgorithm>) => void;
   setLastArrayGenerator: (arrayGenerator: ArrayGenerator) => void;
+  onError: (message: string) => void;
 }
 const ListGenerator: React.FunctionComponent<ListGeneratorProps> = ({
   setGeneratedList,
@@ -41,6 +42,7 @@ const ListGenerator: React.FunctionComponent<ListGeneratorProps> = ({
   setSorters,
   setLastArrayGenerator,
   generatedListLength,
+  onError,
 }) => {
   const [lengthOfListToGenerate, setLengthOfListToGenerate] = useState<
     number | undefined
@@ -54,6 +56,7 @@ const ListGenerator: React.FunctionComponent<ListGeneratorProps> = ({
     number | undefined
   >(1000);
   const [unsortedListSample, setUnsortedListSample] = useState<number[]>();
+  const [generating, setGenerating] = useState<boolean>(false);
 
   async function onGenerateClick() {
     assertNotWaitingForSort(waitingForSort);
@@ -62,29 +65,46 @@ const ListGenerator: React.FunctionComponent<ListGeneratorProps> = ({
     assertDefined(lowerBoundListToGenerate);
     assertDefined(upperBoundListToGenerate);
 
-    const countSortModule = await countSort({
-      noInitialRun: true,
-      noExitRuntime: true,
-    });
-    const quickSortModule = await quickSort({
-      notInitialRun: true,
-      noExitRuntime: true,
-    });
-    setSorters(getInitializedSorters(quickSortModule, countSortModule));
-    const arrayGenerator = new ArrayGenerator({
-      countSort: countSortModule,
-      quickSort: quickSortModule,
-    });
-    const array = arrayGenerator.newArrayWithRandomValues(
-      lengthOfListToGenerate,
-      dataTypeOfListToGenerate,
-      lowerBoundListToGenerate,
-      upperBoundListToGenerate
-    );
-    setLastArrayGenerator(arrayGenerator);
-    setUnsortedListSample(Array.from(array.jsArray.slice(0, 30)));
-    setGeneratedList(array);
+    setGenerating(true);
+    setGeneratedList(undefined);
+    try {
+      const countSortModule = await countSort({
+        noInitialRun: true,
+        noExitRuntime: true,
+      });
+      const quickSortModule = await quickSort({
+        notInitialRun: true,
+        noExitRuntime: true,
+      });
+      setSorters(getInitializedSorters(quickSortModule, countSortModule));
+      const arrayGenerator = new ArrayGenerator({
+        countSort: countSortModule,
+        quickSort: quickSortModule,
+      });
+      const array = arrayGenerator.newArrayWithRandomValues(
+        lengthOfListToGenerate,
+        dataTypeOfListToGenerate,
+        lowerBoundListToGenerate,
+        upperBoundListToGenerate
+      );
+      setLastArrayGenerator(arrayGenerator);
+      setUnsortedListSample(Array.from(array.jsArray.slice(0, 30)));
+      setGeneratedList(array);
+    } catch (error) {
+      onError(errorToMessage(error));
+    } finally {
+      setGenerating(false);
+    }
   }
+
+function errorToMessage(error: unknown): string {
+  const message =
+    error instanceof Error ? error.message : String(error);
+  if (/out of memory|memory grow|abort\(oom|abort.*memory|allocat/i.test(message)) {
+    return `${message}\n\nThe browser ran out of memory while generating this list. Try a shorter list.`;
+  }
+  return message;
+}
 
   const numberInputsHelper: Record<
     string,
@@ -147,18 +167,27 @@ const ListGenerator: React.FunctionComponent<ListGeneratorProps> = ({
         </div>
       </div>
       <div className={style.buttonSamplePair}>
-        <button
-          disabled={
-            waitingForSort ||
-            lengthOfListToGenerate === undefined ||
-            lowerBoundListToGenerate === undefined ||
-            upperBoundListToGenerate === undefined ||
-            dataTypeOfListToGenerate === undefined
-          }
-          onClick={onGenerateClick}
-        >
-          Generate
-        </button>
+        <div className={style.buttonAndIndicator}>
+          <button
+            disabled={
+              waitingForSort ||
+              generating ||
+              lengthOfListToGenerate === undefined ||
+              lowerBoundListToGenerate === undefined ||
+              upperBoundListToGenerate === undefined ||
+              dataTypeOfListToGenerate === undefined
+            }
+            onClick={onGenerateClick}
+          >
+            {generating ? "Generating..." : "Generate"}
+          </button>
+          {generating && (
+            <div className={style.runningIndicator}>
+              <div className={style.spinner} />
+              Generating list...
+            </div>
+          )}
+        </div>
         <div className={style.listSample}>
           {/* <h4> Generated List (unsorted sample)</h4> */}
 
